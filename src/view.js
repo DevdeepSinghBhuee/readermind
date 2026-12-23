@@ -10,6 +10,10 @@ export function buildPage(notes, { title = 'My story', critic = null } = {}) {
     TITLE: esc(title),
     STYLE: here('./viewer/style.css'),
     DATA: `const TITLE = ${safe(title)}; const NOTES = ${safe(notes)}; const CRITIC_SCORE = ${safe(critic)};`,
+    ICONS: `const ICONS = ${safe(JSON.parse(here('./viewer/vendor/icons.json')))};`,
+    ANIME: here('./viewer/vendor/anime.min.js'),
+    FORCE: here('./viewer/vendor/d3-force.min.js'),
+    LIVING: here('./viewer/living.js'),
     MIND: here('./mind.js').replace(/^export /gm, ''),
     APP: here('./viewer/app.js'),
   };

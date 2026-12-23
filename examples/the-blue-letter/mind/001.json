@@ -27,14 +27,16 @@
       "name": "The blue letter",
       "kind": "thing",
       "about": "Thirty years old. Addressed to the girl with the red kite.",
-      "aliases": []
+      "aliases": [],
+      "icon": "mail"
     },
     {
       "id": "post-office",
       "name": "The post office",
       "kind": "place",
       "about": "A tiny office in a mountain town, and it may be closed.",
-      "aliases": []
+      "aliases": [],
+      "icon": "store"
     },
     {
       "id": "inspector",
@@ -133,6 +135,48 @@
         "bram"
       ],
       "sure": 55
+    }
+  ],
+  "events": [
+    {
+      "text": "Ines finds a pale blue letter behind the stove.",
+      "who": [
+        "ines",
+        "letter",
+        "post-office"
+      ],
+      "big": true,
+      "at": {
+        "chapter": 1,
+        "para": 1,
+        "page": 1,
+        "quote": "it held one envelope"
+      }
+    },
+    {
+      "text": "\"Burn that,\" says Bram.",
+      "who": [
+        "bram",
+        "letter"
+      ],
+      "at": {
+        "chapter": 1,
+        "para": 3,
+        "page": 1,
+        "quote": "Burn that"
+      }
+    },
+    {
+      "text": "He walks out into the snow without his coat.",
+      "who": [
+        "bram"
+      ],
+      "at": {
+        "chapter": 1,
+        "para": 5,
+        "page": 1,
+        "quote": "without his coat"
+      }
     }
   ],
   "source": "75111830fcb03312"

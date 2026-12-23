@@ -13,7 +13,8 @@
       "name": "The steel cabinet",
       "kind": "thing",
       "about": "Bram says it is rusted shut. It is not.",
-      "aliases": []
+      "aliases": [],
+      "icon": "archive"
     }
   ],
   "appear": [
@@ -80,6 +81,36 @@
   "touch": [
     "why-burn",
     "what-does-it-open"
+  ],
+  "events": [
+    {
+      "text": "Bram says he has never seen the letter before. He says it to the kettle.",
+      "who": [
+        "bram",
+        "ines",
+        "letter"
+      ],
+      "at": {
+        "chapter": 3,
+        "para": 1,
+        "page": 2,
+        "quote": "He said it to the kettle"
+      }
+    },
+    {
+      "text": "That night he comes back and talks to the locked cabinet.",
+      "who": [
+        "bram",
+        "cabinet"
+      ],
+      "big": true,
+      "at": {
+        "chapter": 3,
+        "para": 4,
+        "page": 2,
+        "quote": "I should have given it to her"
+      }
+    }
   ],
   "source": "16a57dc219398c92"
 }

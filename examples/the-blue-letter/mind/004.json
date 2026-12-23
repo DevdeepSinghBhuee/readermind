@@ -133,5 +133,49 @@
       "text": "Her name is under the red kite on the wall."
     }
   ],
+  "events": [
+    {
+      "text": "A wall of painted kites. The red one says ODILE.",
+      "who": [
+        "odile",
+        "station",
+        "ines"
+      ],
+      "at": {
+        "chapter": 4,
+        "para": 2,
+        "page": 2,
+        "quote": "The red one said ODILE"
+      }
+    },
+    {
+      "text": "Piet went back up in the storm for the little ones' kites.",
+      "who": [
+        "piet",
+        "station",
+        "odile"
+      ],
+      "big": true,
+      "at": {
+        "chapter": 4,
+        "para": 3,
+        "page": 2,
+        "quote": "he went back up in the storm"
+      }
+    },
+    {
+      "text": "Ines has the letter in her coat, and says nothing.",
+      "who": [
+        "ines",
+        "letter"
+      ],
+      "at": {
+        "chapter": 4,
+        "para": 6,
+        "page": 2,
+        "quote": "did not say anything"
+      }
+    }
+  ],
   "source": "e4169f287c7ba5f7"
 }

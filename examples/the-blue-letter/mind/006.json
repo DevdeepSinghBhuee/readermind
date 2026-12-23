@@ -77,5 +77,47 @@
       }
     }
   ],
+  "events": [
+    {
+      "text": "Bram stands in the bakery queue in his good coat. \"Post.\"",
+      "who": [
+        "bram",
+        "odile",
+        "letter"
+      ],
+      "at": {
+        "chapter": 6,
+        "para": 1,
+        "page": 3,
+        "quote": "he stood in the queue"
+      }
+    },
+    {
+      "text": "Odile shouts at him until they are both crying.",
+      "who": [
+        "odile",
+        "bram"
+      ],
+      "big": true,
+      "at": {
+        "chapter": 6,
+        "para": 4,
+        "page": 3,
+        "quote": "until they were both crying"
+      }
+    },
+    {
+      "text": "In April there is one kite. By the end of the week, eleven.",
+      "who": [
+        "odile"
+      ],
+      "at": {
+        "chapter": 6,
+        "para": 5,
+        "page": 3,
+        "quote": "By the end of the week there were eleven"
+      }
+    }
+  ],
   "source": "f8ab7b0900018aad"
 }

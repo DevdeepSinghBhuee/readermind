@@ -117,5 +117,49 @@
       "text": "Piet wrote it."
     }
   ],
+  "events": [
+    {
+      "text": "The storm takes the power. Bram is on the floor by the cabinet.",
+      "who": [
+        "bram",
+        "cabinet",
+        "ines"
+      ],
+      "at": {
+        "chapter": 5,
+        "para": 1,
+        "page": 3,
+        "quote": "took the power with it"
+      }
+    },
+    {
+      "text": "\"How do you hand somebody a letter ten years late?\"",
+      "who": [
+        "bram",
+        "letter",
+        "ines"
+      ],
+      "at": {
+        "chapter": 5,
+        "para": 3,
+        "page": 3,
+        "quote": "How do you hand somebody a letter ten years late?"
+      }
+    },
+    {
+      "text": "The key turns. Inside is a kite, never finished.",
+      "who": [
+        "key",
+        "cabinet"
+      ],
+      "big": true,
+      "at": {
+        "chapter": 5,
+        "para": 5,
+        "page": 3,
+        "quote": "It turned as if it had been oiled every week"
+      }
+    }
+  ],
   "source": "55414eddf6eff0c4"
 }

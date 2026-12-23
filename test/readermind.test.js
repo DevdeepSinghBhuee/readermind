@@ -123,7 +123,7 @@ test('the memory stays small for a series of 500 chapters', () => {
 test('the page is one safe offline file', () => {
   const evil = [{ chapter: 1, title: '</script><img src=x onerror=alert(1)>', meet: [] }];
   const html = buildPage(evil, { title: '<b>$& {{DATA}}</b>' });
-  assert.equal(html.match(/<\/script>/g).length, 1);
+  assert.equal(html.match(/<\/script>/g).length, 3);
   assert.ok(html.includes("default-src 'none'"));
   assert.ok(!/src="http|href="http|fetch\(/.test(html));
   assert.ok(!html.includes('\nexport '));
@@ -242,4 +242,18 @@ test('add checks quotes against the story, and remembers where it is', () => {
   cli('use', 'ollama', '--mind', m);
   assert.match(cli('brief', '--mind', m), /@1:2/);
   assert.match(cli('passage', '1:2', '--mind', m), /red kite/);
+});
+
+test('events are cleaned, kept in order and hidden until the reader gets there', () => {
+  const raw = { events: [{ text: 'Ines arrives.', who: ['ines', 'nobody-real'], big: true, date: '1996-02' }, { text: '' }, { text: 'It snows.', who: ['ines'], date: 'last week' }], meet: [{ id: 'ines', name: 'Ines', kind: 'person', about: 'x', icon: '<b>' }] };
+  const { note } = cleanNote(raw, buildMind([]), 1, 'One');
+  assert.deepEqual(note.events, [{ text: 'Ines arrives.', who: ['ines'], big: true, date: '1996-02' }, { text: 'It snows.', who: ['ines'] }]);
+  assert.equal(note.meet[0].icon, undefined);
+  assert.ok(buildMind(notes, 3).events.every((e) => e.chapter <= 3 && e.at));
+  assert.equal(buildMind(notes).events.length, 16);
+});
+
+test('every drawing starts and ends as a real path', () => {
+  const icons = JSON.parse(fs.readFileSync(path.join(root, 'src/viewer/vendor/icons.json'), 'utf8'));
+  for (const [name, d] of Object.entries(icons)) assert.ok(/^M/.test(d) && !/NaN|undefined/.test(d), name);
 });

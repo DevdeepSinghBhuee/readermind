@@ -2,7 +2,7 @@
 
 **A memory for long stories.** It remembers a novel or a series the way a reader does, and shows you that mind as a graph.
 
-![The graph of a sample story, with the reader's thoughts beside it](docs/graph.jpg)
+![A dark, glowing graph of a sample story. A caption tells the current event, and the people in it are lit up](docs/graph.jpg)
 
 Most story tools keep a list of what's true. ReaderMind keeps track of what a **reader** has in their head at any chapter:
 
@@ -11,7 +11,17 @@ Most story tools keep a list of what's true. ReaderMind keeps track of what a **
 - what they're wondering, and what they've stopped wondering about
 - what they've guessed, and whether they were right
 
-Move the slider to chapter 3 and you see the story as someone who has only read to chapter 3.
+Move the slider to chapter 3 and you see the story as someone who has only read to chapter 3. Or press **Play** and watch the story happen.
+
+## The graph is alive
+
+- **People breathe.** They get bigger as they matter more, and dimmer as the reader forgets them.
+- **Sparks circle anyone keeping a secret,** one for each secret.
+- **Bonds that hurt are frayed.** What is sent along them never arrives.
+- **The dead become an outline,** with embers still rising.
+- **Play tells the story,** one event at a time, with the people in it lit up. The Events tab lists them as they're told, or in the order they really happened.
+
+It opens in dark mode, and there's a light mode too. If your computer is set to reduce motion, the graph stays still.
 
 ## Try it
 
@@ -109,7 +119,11 @@ Things fade as chapters pass, and fade more slowly each time they come back. It'
 - The scores are opinions with reasons. They don't predict real reviews.
 - The Ollama connection has been tested against a stand-in, and the Claude one hasn't completed a real reading yet. Please open an issue if something breaks.
 
+- Notes made before version 0.3 have no events. Read those chapters again to add them.
+
 ## Thanks
+
+The movement comes from [Anime.js](https://animejs.com) and [d3-force](https://github.com/d3/d3-force), and the drawings from [Lucide](https://lucide.dev). They're included, so there is still nothing to install. Their licences are in [src/viewer/vendor/LICENSES.md](src/viewer/vendor/LICENSES.md).
 
 [graphify-novel](https://github.com/Anshler/graphify-novel) got there first with story graphs for writers, and is worth a look if you already use Graphify. ReaderMind is separate code with a different idea at its centre.
 

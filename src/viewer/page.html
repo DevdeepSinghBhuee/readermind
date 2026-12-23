@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -17,32 +17,46 @@
     <h1 id="title"></h1>
   </div>
   <div class="tools">
-    <input id="search" type="search" placeholder="Find someone or something" aria-label="Find someone or something" list="names">
+    <input id="search" type="search" placeholder="Find in the story" aria-label="Find someone or something" list="names">
     <datalist id="names"></datalist>
     <label class="switch" id="authorBox" hidden><input type="checkbox" id="author"> Author's view</label>
+    <button id="theme" type="button"></button>
   </div>
 </header>
 <main>
-  <section class="graph" aria-label="Story graph">
-    <svg id="graph" role="group" aria-label="Who and what the reader remembers, and how they connect"></svg>
-    <div class="below"><div class="legend" id="legend"></div>
-    <div class="zoom"><button id="zoomIn" aria-label="Zoom in">+</button><button id="zoomOut" aria-label="Zoom out">−</button><button id="zoomFit" aria-label="Fit the graph">Fit</button></div></div>
-    <div id="tip" role="status" hidden></div>
+  <section class="stage" aria-label="Story graph">
+    <canvas id="graph" role="img"></canvas>
+    <div id="caption" aria-live="polite"></div>
+    <div id="tip" hidden></div>
+    <details class="legend"><summary>What am I looking at?</summary><ul id="legend"></ul></details>
+    <div class="zoom"><button id="zoomIn" aria-label="Zoom in">+</button><button id="zoomOut" aria-label="Zoom out">−</button><button id="zoomFit" aria-label="Fit the whole graph">Fit</button></div>
   </section>
-  <aside id="panel" aria-live="polite"></aside>
+  <aside>
+    <div class="tabs" role="tablist" id="tabs"></div>
+    <div id="panel" role="tabpanel" tabindex="-1"></div>
+  </aside>
 </main>
 <footer>
   <div class="where">
-    <button id="back" aria-label="Previous chapter">◀</button>
+    <button id="play" type="button"></button>
+    <button id="back" aria-label="Previous chapter">‹</button>
     <div><strong id="chapter"></strong><span id="feeling"></span></div>
-    <button id="next" aria-label="Next chapter">▶</button>
+    <button id="next" aria-label="Next chapter">›</button>
   </div>
-  <svg id="tension" aria-hidden="true"></svg>
+  <svg id="line" aria-hidden="true"></svg>
   <input id="slider" type="range" min="0" step="1" aria-label="How far you've read">
 </footer>
 <script>
+{{ANIME}}
+</script>
+<script>
+{{FORCE}}
+</script>
+<script>
 {{DATA}}
+{{ICONS}}
 {{MIND}}
+{{LIVING}}
 {{APP}}
 </script>
 </body>

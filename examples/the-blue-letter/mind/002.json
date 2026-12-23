@@ -20,14 +20,16 @@
       "name": "The key",
       "kind": "thing",
       "about": "Sealed inside the blue letter.",
-      "aliases": []
+      "aliases": [],
+      "icon": "key"
     },
     {
       "id": "station",
       "name": "The weather station",
       "kind": "place",
       "about": "Where the whole town used to fly kites, before the storm.",
-      "aliases": []
+      "aliases": [],
+      "icon": "cloud-lightning"
     }
   ],
   "appear": [
@@ -99,6 +101,36 @@
         "odile"
       ],
       "sure": 70
+    }
+  ],
+  "events": [
+    {
+      "text": "Odile goes quiet at the words \"red kite\".",
+      "who": [
+        "odile",
+        "ines"
+      ],
+      "at": {
+        "chapter": 2,
+        "para": 3,
+        "page": 1,
+        "quote": "Odile stopped shouting"
+      }
+    },
+    {
+      "text": "There is a key inside the letter.",
+      "who": [
+        "ines",
+        "letter",
+        "key"
+      ],
+      "big": true,
+      "at": {
+        "chapter": 2,
+        "para": 5,
+        "page": 1,
+        "quote": "felt teeth. A key"
+      }
     }
   ],
   "source": "eb51502a16de2271"

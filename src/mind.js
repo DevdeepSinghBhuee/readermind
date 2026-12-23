@@ -38,9 +38,10 @@ export function buildMind(notes, at = Infinity, { author = false } = {}) {
       const old = nodes.get(m.id);
       if (old) {
         if (m.about) old.about = m.about;
+        if (m.icon) old.icon = m.icon;
         old.aliases = [...new Set([...old.aliases, ...(m.aliases ?? [])])];
       } else {
-        nodes.set(m.id, { id: m.id, name: m.name, kind: m.kind, about: m.about ?? '', aliases: m.aliases ?? [], first: ch, seen: [], status: '', dead: false });
+        nodes.set(m.id, { id: m.id, name: m.name, kind: m.kind, about: m.about ?? '', aliases: m.aliases ?? [], icon: m.icon, first: ch, seen: [], status: '', dead: false });
       }
       see(m.id);
     }
@@ -109,6 +110,7 @@ export function buildMind(notes, at = Infinity, { author = false } = {}) {
     chapters: read,
     nodes: [...nodes.values()].map((n) => ({ ...fade(n), weight: n.seen.length + (degree[n.id] ?? 0) })),
     bonds: [...bonds.values()],
+    events: read.flatMap((n) => (n.events ?? []).map((e, i) => ({ ...e, who: e.who ?? [], chapter: n.chapter, i, when: n.when, date: e.date ?? n.date }))),
     facts: [...facts.values()].filter((f) => author || !f.hidden).map(fade),
     questions: [...questions.values()].map(fade),
     guesses: [...guesses.values()],
@@ -169,7 +171,7 @@ export function bible(mind, title = 'My story') {
   }
   if (mind.facts.length) out.push('## Who knows what', mind.facts.map((f) => `- ${f.text} Known by: ${names(Object.keys(f.knownBy))}.${f.hidden ? ' **The reader does not know this yet.**' : ''}`).join('\n'));
   if (mind.questions.length) out.push('## Threads', mind.questions.map((q) => `- [${q.answered ? 'x' : ' '}] ${q.text} (from ch ${q.first}${q.answered ? `, answered in ch ${q.answered}: ${q.answer}` : ''})`).join('\n'));
-  out.push('## Timeline', mind.chapters.map((c) => `${c.chapter}. **${c.title}**${c.when ? ` (${c.when})` : ''}: ${c.summary}`).join('\n'));
+  out.push('## Timeline', mind.chapters.map((c) => `${c.chapter}. **${c.title}**${c.when ? ` (${c.when})` : ''}: ${c.summary}${(c.events ?? []).map((e) => `\n   - ${e.text}`).join('')}`).join('\n'));
   return out.join('\n\n') + '\n';
 }
 
@@ -322,7 +324,7 @@ export function cleanNote(raw, before, chapter, title = '', find = null) {
     const same = findExact(known, m.id) ?? findExact(known, name);
     const id = same?.id ?? (toId(m.id) || toId(name));
     if (!id || id === 'reader') { warnings.push(`Skipped a name that can't be used: ${name}`); continue; }
-    const node = { id, name: same?.name ?? name, kind: KINDS.includes(m.kind) ? m.kind : same?.kind ?? 'thing', about: text(m.about), aliases: list(m.aliases).map((a) => text(a, 80)).filter(Boolean) };
+    const node = { id, name: same?.name ?? name, kind: KINDS.includes(m.kind) ? m.kind : same?.kind ?? 'thing', about: text(m.about), ...(/^[a-z0-9-]{2,30}$/.test(m.icon ?? '') ? { icon: m.icon } : {}), aliases: list(m.aliases).map((a) => text(a, 80)).filter(Boolean) };
     meet.push(node);
     if (!same) known.push(node);
   }
@@ -345,12 +347,14 @@ export function cleanNote(raw, before, chapter, title = '', find = null) {
   const guesses = make(raw.guesses, (g) => ({ sure: number(g.sure, 0, 100, 50) }));
   const tidy = (items, fn) => list(items).map((x) => (x && typeof x === 'object' ? fn(x) : null)).filter(Boolean);
 
+  const date = (x) => (/^-?\d{1,6}(-\d{2}){0,2}$/.test(x ?? '') ? { date: String(x) } : {});
   const note = {
     chapter,
     title: text(raw.title, 120) || title || `Chapter ${chapter}`,
     ...(text(raw.book, 120) ? { book: text(raw.book, 120) } : {}),
     summary: text(raw.summary, 700),
     ...(text(raw.when, 120) ? { when: text(raw.when, 120) } : {}),
+    ...date(raw.date),
     feeling: { tension: number(raw.feeling?.tension, 0, 10, 5), note: text(raw.feeling?.note, 240) },
     meet,
     appear: people(raw.appear, 'appear'),
@@ -363,6 +367,7 @@ export function cleanNote(raw, before, chapter, title = '', find = null) {
       const id = who(c.id, 'changes');
       return id ? { id, status: text(c.status, 160), ...(typeof c.dead === 'boolean' ? { dead: c.dead } : {}), ...place(c) } : null;
     }),
+    events: tidy(raw.events, (e) => (text(e.text) ? { text: text(e.text, 240), who: people(e.who, 'events'), ...(e.big ? { big: true } : {}), ...date(e.date), ...place(e) } : null)),
     facts,
     learn: tidy(raw.learn, (l) => {
       const fact = pick(before.facts, facts, l.fact, 'learn');

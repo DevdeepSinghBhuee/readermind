@@ -1,7 +1,7 @@
 {
   "name": "readermind",
-  "version": "0.2.0",
-  "description": "A memory for long stories. It remembers a novel or series the way a reader does, and shows it as a graph.",
+  "version": "0.3.0",
+  "description": "A memory for long stories. It remembers a novel or series the way a reader does, and shows it as a living graph.",
   "type": "module",
   "bin": { "readermind": "bin/readermind.js" },
   "files": ["bin", "src", "skills", "examples"],
