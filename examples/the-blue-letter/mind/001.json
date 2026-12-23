@@ -1,0 +1,115 @@
+{
+  "chapter": 1,
+  "title": "The Dead Letter Shelf",
+  "summary": "New postmaster Ines finds a thirty-year-old letter with no name on it. Bram tells her to burn it and walks out into the snow.",
+  "when": "Winter, day four",
+  "feeling": {
+    "tension": 4,
+    "note": "Curious, and a little worried about Bram."
+  },
+  "meet": [
+    {
+      "id": "ines",
+      "name": "Ines Calder",
+      "kind": "person",
+      "about": "The new postmaster. Stubborn about doing the job properly.",
+      "aliases": []
+    },
+    {
+      "id": "bram",
+      "name": "Bram",
+      "kind": "person",
+      "about": "Has sorted the mail for decades. Gentle, until he sees the letter.",
+      "aliases": []
+    },
+    {
+      "id": "letter",
+      "name": "The blue letter",
+      "kind": "thing",
+      "about": "Thirty years old. Addressed to the girl with the red kite.",
+      "aliases": []
+    },
+    {
+      "id": "post-office",
+      "name": "The post office",
+      "kind": "place",
+      "about": "A tiny office in a mountain town, and it may be closed.",
+      "aliases": []
+    },
+    {
+      "id": "inspector",
+      "name": "The inspector",
+      "kind": "person",
+      "about": "Coming on Friday to decide if the post office stays open.",
+      "aliases": []
+    }
+  ],
+  "bonds": [
+    {
+      "from": "ines",
+      "to": "bram",
+      "label": "new colleagues, and now uneasy",
+      "feeling": -1
+    },
+    {
+      "from": "ines",
+      "to": "letter",
+      "label": "won't let it be burned",
+      "feeling": 1
+    },
+    {
+      "from": "bram",
+      "to": "letter",
+      "label": "wants it gone",
+      "feeling": -2
+    },
+    {
+      "from": "ines",
+      "to": "post-office",
+      "label": "runs it",
+      "feeling": 1
+    },
+    {
+      "from": "inspector",
+      "to": "post-office",
+      "label": "could close it",
+      "feeling": -1
+    }
+  ],
+  "questions": [
+    {
+      "id": "who-is-the-girl",
+      "text": "Who is the girl with the red kite?",
+      "about": [
+        "letter"
+      ]
+    },
+    {
+      "id": "why-burn",
+      "text": "Why does Bram want the letter burned?",
+      "about": [
+        "bram",
+        "letter"
+      ]
+    },
+    {
+      "id": "inspector",
+      "text": "Will the inspector close the post office?",
+      "about": [
+        "inspector",
+        "post-office"
+      ]
+    }
+  ],
+  "guesses": [
+    {
+      "id": "bram-wrote-it",
+      "text": "Bram wrote the letter himself, and he is ashamed of it.",
+      "about": [
+        "bram"
+      ],
+      "sure": 55
+    }
+  ],
+  "source": "75111830fcb03312"
+}

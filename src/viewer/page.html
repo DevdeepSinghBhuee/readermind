@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- This page can't talk to the internet. Your story stays in this file. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<title>{{TITLE}} · ReaderMind</title>
+<style>
+{{STYLE}}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <p class="brand">ReaderMind</p>
+    <h1 id="title"></h1>
+  </div>
+  <div class="tools">
+    <input id="search" type="search" placeholder="Find someone or something" aria-label="Find someone or something" list="names">
+    <datalist id="names"></datalist>
+    <label class="switch" id="authorBox" hidden><input type="checkbox" id="author"> Author's view</label>
+  </div>
+</header>
+<main>
+  <section class="graph" aria-label="Story graph">
+    <svg id="graph" role="group" aria-label="Who and what the reader remembers, and how they connect"></svg>
+    <div class="below"><div class="legend" id="legend"></div>
+    <div class="zoom"><button id="zoomIn" aria-label="Zoom in">+</button><button id="zoomOut" aria-label="Zoom out">−</button><button id="zoomFit" aria-label="Fit the graph">Fit</button></div></div>
+    <div id="tip" role="status" hidden></div>
+  </section>
+  <aside id="panel" aria-live="polite"></aside>
+</main>
+<footer>
+  <div class="where">
+    <button id="back" aria-label="Previous chapter">◀</button>
+    <div><strong id="chapter"></strong><span id="feeling"></span></div>
+    <button id="next" aria-label="Next chapter">▶</button>
+  </div>
+  <svg id="tension" aria-hidden="true"></svg>
+  <input id="slider" type="range" min="0" step="1" aria-label="How far you've read">
+</footer>
+<script>
+{{DATA}}
+{{MIND}}
+{{APP}}
+</script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "name": "readermind",
+  "version": "0.1.0",
+  "description": "A memory for long stories. It remembers a novel or series the way a reader does, and shows it as a graph.",
+  "type": "module",
+  "bin": { "readermind": "bin/readermind.js" },
+  "files": ["bin", "src", "skills", "examples"],
+  "scripts": {
+    "test": "node --test",
+    "demo": "node bin/readermind.js view --mind examples/the-blue-letter/mind --title \"The Blue Letter\" --out demo.html"
+  },
+  "engines": { "node": ">=20" },
+  "keywords": ["story", "novel", "fiction", "writing", "series", "knowledge-graph", "story-bible", "continuity", "local-first"],
+  "license": "MIT"
+}

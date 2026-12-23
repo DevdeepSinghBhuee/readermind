@@ -1,0 +1,57 @@
+{
+  "chapter": 6,
+  "title": "Delivered",
+  "summary": "Bram delivers the letter himself. Odile shouts at him until they are both crying. In April the kites come back.",
+  "when": "Friday, then April",
+  "feeling": {
+    "tension": 3,
+    "note": "Warm, and happy to have waited for it."
+  },
+  "appear": [
+    "bram",
+    "odile",
+    "letter",
+    "new-kite"
+  ],
+  "bonds": [
+    {
+      "from": "bram",
+      "to": "odile",
+      "label": "finally grieving together",
+      "feeling": 2
+    },
+    {
+      "from": "odile",
+      "to": "new-kite",
+      "label": "hers, thirty years late",
+      "feeling": 2
+    }
+  ],
+  "changes": [
+    {
+      "id": "letter",
+      "status": "delivered"
+    }
+  ],
+  "learn": [
+    {
+      "fact": "letter-is-for-odile",
+      "who": [
+        "odile"
+      ]
+    },
+    {
+      "fact": "piet-wrote-it",
+      "who": [
+        "odile"
+      ]
+    }
+  ],
+  "answers": [
+    {
+      "question": "will-she-tell",
+      "text": "She didn't have to. Bram did."
+    }
+  ],
+  "source": "f8ab7b0900018aad"
+}

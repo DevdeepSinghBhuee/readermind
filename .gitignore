@@ -1,0 +1,6 @@
+node_modules/
+/demo.html
+# Your own stories stay out of this repo. Only examples/ is shared.
+/mind/
+/story/
+/*.html

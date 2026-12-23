@@ -1,0 +1,87 @@
+{
+  "chapter": 2,
+  "title": "Kite Weather",
+  "summary": "Odile the baker goes quiet when Ines mentions a red kite. Ines finds there is a key inside the letter.",
+  "when": "The next day",
+  "feeling": {
+    "tension": 4,
+    "note": "Sure that Odile knows more than she said."
+  },
+  "meet": [
+    {
+      "id": "odile",
+      "name": "Odile Marchetti",
+      "kind": "person",
+      "about": "The baker. Loud and warm. Keeps a scrap of red cloth in a frame.",
+      "aliases": []
+    },
+    {
+      "id": "key",
+      "name": "The key",
+      "kind": "thing",
+      "about": "Sealed inside the blue letter.",
+      "aliases": []
+    },
+    {
+      "id": "station",
+      "name": "The weather station",
+      "kind": "place",
+      "about": "Where the whole town used to fly kites, before the storm.",
+      "aliases": []
+    }
+  ],
+  "appear": [
+    "ines",
+    "letter"
+  ],
+  "bonds": [
+    {
+      "from": "ines",
+      "to": "odile",
+      "label": "friends at first sight",
+      "feeling": 1
+    },
+    {
+      "from": "key",
+      "to": "letter",
+      "label": "hidden inside it",
+      "feeling": 0
+    },
+    {
+      "from": "odile",
+      "to": "station",
+      "label": "hasn't been back since the storm",
+      "feeling": -1
+    }
+  ],
+  "questions": [
+    {
+      "id": "what-does-it-open",
+      "text": "What does the key open?",
+      "about": [
+        "key"
+      ]
+    },
+    {
+      "id": "storm",
+      "text": "What happened in the storm?",
+      "about": [
+        "station"
+      ]
+    }
+  ],
+  "touch": [
+    "who-is-the-girl"
+  ],
+  "guesses": [
+    {
+      "id": "odile-is-the-girl",
+      "text": "Odile is the girl with the red kite.",
+      "about": [
+        "odile"
+      ],
+      "sure": 70
+    }
+  ],
+  "source": "eb51502a16de2271"
+}

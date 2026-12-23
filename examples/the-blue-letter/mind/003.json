@@ -1,0 +1,67 @@
+{
+  "chapter": 3,
+  "title": "What Bram Said",
+  "summary": "Bram lies about the letter. That night he comes back alone and talks to the locked cabinet: he should have given it to her.",
+  "when": "That night",
+  "feeling": {
+    "tension": 6,
+    "note": "Sorry for Bram. We've seen something Ines hasn't."
+  },
+  "meet": [
+    {
+      "id": "cabinet",
+      "name": "The steel cabinet",
+      "kind": "thing",
+      "about": "Bram says it is rusted shut. It is not.",
+      "aliases": []
+    }
+  ],
+  "appear": [
+    "ines",
+    "bram",
+    "letter",
+    "post-office"
+  ],
+  "bonds": [
+    {
+      "from": "ines",
+      "to": "bram",
+      "label": "she knows he's lying",
+      "feeling": -1
+    },
+    {
+      "from": "bram",
+      "to": "cabinet",
+      "label": "visits it in the dark",
+      "feeling": 2
+    }
+  ],
+  "facts": [
+    {
+      "id": "bram-kept-it",
+      "text": "Bram kept the letter back, and has regretted it ever since.",
+      "about": [
+        "bram",
+        "ines"
+      ],
+      "secret": true,
+      "knownBy": [
+        "bram"
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "who-is-her",
+      "text": "Who should Bram have given the letter to?",
+      "about": [
+        "bram"
+      ]
+    }
+  ],
+  "touch": [
+    "why-burn",
+    "what-does-it-open"
+  ],
+  "source": "16a57dc219398c92"
+}

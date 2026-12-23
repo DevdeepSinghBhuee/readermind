@@ -1,0 +1,92 @@
+# ReaderMind
+
+**A memory for long stories.** It remembers a novel or a series the way a reader does, and shows you that mind as a graph.
+
+![The graph of a sample story, with the reader's thoughts beside it](docs/graph.jpg)
+
+Most story tools keep a list of what's true. ReaderMind keeps track of what a **reader** has in their head at any chapter:
+
+- who they've met, and who they've started to forget
+- which character knows which secret, and who's still in the dark
+- what they're wondering, and what they've stopped wondering about
+- what they've guessed, and whether they were right
+
+Move the slider to chapter 3 and you see the story as someone who has only read to chapter 3.
+
+## Try it
+
+You need [Node.js](https://nodejs.org) 20 or newer. There is nothing else to install.
+
+```
+git clone https://github.com/DevdeepSinghBhuee/readermind
+cd readermind
+npm run demo
+```
+
+Open `demo.html` in your browser. It's a six-chapter sample story, and ReaderMind has noticed that the author forgot about somebody.
+
+## Use it on your story
+
+Put your chapters in a folder as `.md` or `.txt` files. Subfolders work for a series, and so does one big file with "Chapter" headings.
+
+```
+npm link                       # once, so the readermind command works anywhere
+readermind use ollama          # choose who does the reading
+readermind read my-novel
+readermind view
+```
+
+It reads one chapter at a time and carries only a short memory forward, so a series can keep growing without the memory it sends growing with it.
+
+## Who does the reading? You choose
+
+| | Where your story goes |
+|---|---|
+| `readermind use ollama` (default) | Nowhere. A model on your own computer reads it, using [Ollama](https://ollama.com) |
+| `readermind use claude` | To Anthropic, through the [Claude Code](https://claude.com/claude-code) app you're signed in to |
+| `readermind prompt` and `readermind add` | Wherever you paste it. This works with any AI |
+
+Everything else, including the graph, the reader's score and the checks, runs on your computer. The graph page is one file, and it's blocked from using the internet.
+
+## For writers
+
+| Command | What it does |
+|---|---|
+| `readermind mind` | What the reader is thinking right now |
+| `readermind who Bram --at 3` | Everything the reader knows about someone by chapter 3 |
+| `readermind threads` | Every question: open, answered or nearly forgotten |
+| `readermind path Ines to Piet` | How two characters are connected |
+| `readermind check` | Dead people walking, people who know too much, forgotten threads |
+| `readermind review draft.md` | Checks a new chapter against everything before it |
+| `readermind score` | The reader's score, with reasons. Add `--critic` for an AI critic |
+| `readermind bible` | Writes a story bible |
+| `readermind start "an idea"` | Turns an idea into a first story bible |
+| `readermind brief` | A short memory to give an AI before it writes the next chapter |
+| `readermind ask "a question"` | Answers from the memory only |
+
+**Secrets only you know.** Mark a fact as `"hidden": true` in a chapter's note. The reader's view leaves it out until the story reveals it, and `readermind view --author` shows both sides.
+
+**Sharing without spoilers.** `readermind view --at 5` leaves everything after chapter 5 out of the file.
+
+**With a coding assistant.** Give it [skills/readermind/SKILL.md](skills/readermind/SKILL.md) and it can do the reading itself.
+
+## How the memory works
+
+Each chapter becomes one small JSON note in your `mind` folder. You can read it and correct it by hand. Playing the notes back up to any chapter rebuilds the reader's mind at that point.
+
+Things fade as chapters pass, and fade more slowly each time they come back. It's a simple rule inspired by how people forget, not a scientific model.
+
+## What it can't do
+
+- It isn't conscious and it doesn't feel anything. It's a careful record of what a reader would carry.
+- The notes are only as good as the model that reads. Small local models miss more, so check the important ones.
+- The scores are opinions with reasons. They don't predict real reviews.
+- The Ollama connection has been tested against a stand-in, and the Claude one hasn't completed a real reading yet. Please open an issue if something breaks.
+
+## Thanks
+
+[graphify-novel](https://github.com/Anshler/graphify-novel) got there first with story graphs for writers, and is worth a look if you already use Graphify. ReaderMind is separate code with a different idea at its centre.
+
+## Licence
+
+[MIT](LICENSE). The sample story, *The Blue Letter*, is included under the same licence. This project was built with Claude.

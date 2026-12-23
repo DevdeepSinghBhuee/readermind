@@ -1,0 +1,101 @@
+{
+  "chapter": 4,
+  "title": "The Weather Station",
+  "summary": "At the ruined weather station, Ines learns that Odile was the girl. Bram's brother Piet made her kite, and died in the storm. Ines keeps quiet about the letter.",
+  "when": "Wednesday",
+  "feeling": {
+    "tension": 7,
+    "note": "It hurts now. Two people have grieved for the same man for thirty years and never said so."
+  },
+  "meet": [
+    {
+      "id": "piet",
+      "name": "Piet Aalders",
+      "kind": "person",
+      "about": "Bram's younger brother. Kept the weather station. Kind to everybody.",
+      "aliases": []
+    }
+  ],
+  "appear": [
+    "ines",
+    "odile",
+    "station",
+    "letter"
+  ],
+  "flashback": [
+    "piet"
+  ],
+  "bonds": [
+    {
+      "from": "piet",
+      "to": "odile",
+      "label": "made her the red kite",
+      "feeling": 2
+    },
+    {
+      "from": "piet",
+      "to": "bram",
+      "label": "brothers, never spoken of",
+      "feeling": 1
+    },
+    {
+      "from": "piet",
+      "to": "station",
+      "label": "died there in the storm",
+      "feeling": -2
+    }
+  ],
+  "changes": [
+    {
+      "id": "piet",
+      "status": "died in the storm thirty years ago",
+      "dead": true
+    }
+  ],
+  "facts": [
+    {
+      "id": "letter-is-for-odile",
+      "text": "The letter was meant for Odile, and Ines has it in her coat.",
+      "about": [
+        "odile",
+        "ines"
+      ],
+      "secret": true,
+      "knownBy": [
+        "ines"
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "will-she-tell",
+      "text": "When will Ines tell Odile?",
+      "about": [
+        "ines",
+        "odile"
+      ]
+    }
+  ],
+  "answers": [
+    {
+      "question": "who-is-the-girl",
+      "text": "Odile, when she was nine."
+    },
+    {
+      "question": "storm",
+      "text": "Piet went back for the children's kites and died."
+    },
+    {
+      "question": "who-is-her",
+      "text": "Odile."
+    }
+  ],
+  "guessResults": [
+    {
+      "guess": "odile-is-the-girl",
+      "result": "right",
+      "text": "Her name is under the red kite on the wall."
+    }
+  ],
+  "source": "e4169f287c7ba5f7"
+}

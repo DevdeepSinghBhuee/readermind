@@ -1,0 +1,97 @@
+{
+  "chapter": 5,
+  "title": "The Cabinet",
+  "summary": "In the storm, Bram tells Ines the truth. Together they use the key. The cabinet holds a new kite, never finished.",
+  "when": "Thursday night",
+  "feeling": {
+    "tension": 9,
+    "note": "Relief, and a lump in the throat."
+  },
+  "meet": [
+    {
+      "id": "new-kite",
+      "name": "The unfinished kite",
+      "kind": "thing",
+      "about": "A frame and a roll of red cloth. Piet never got to finish it.",
+      "aliases": []
+    }
+  ],
+  "appear": [
+    "ines",
+    "bram",
+    "letter",
+    "key",
+    "cabinet",
+    "post-office"
+  ],
+  "bonds": [
+    {
+      "from": "ines",
+      "to": "bram",
+      "label": "he trusts her with the truth",
+      "feeling": 2
+    },
+    {
+      "from": "key",
+      "to": "cabinet",
+      "label": "opens it",
+      "feeling": 1
+    },
+    {
+      "from": "piet",
+      "to": "new-kite",
+      "label": "was making it",
+      "feeling": 2
+    }
+  ],
+  "facts": [
+    {
+      "id": "piet-wrote-it",
+      "text": "Piet wrote the letter on the morning he died.",
+      "about": [
+        "bram",
+        "odile"
+      ],
+      "secret": true,
+      "knownBy": [
+        "bram",
+        "ines"
+      ]
+    }
+  ],
+  "learn": [
+    {
+      "fact": "bram-kept-it",
+      "who": [
+        "ines"
+      ]
+    },
+    {
+      "fact": "letter-is-for-odile",
+      "who": [
+        "bram"
+      ]
+    }
+  ],
+  "touch": [
+    "will-she-tell"
+  ],
+  "answers": [
+    {
+      "question": "why-burn",
+      "text": "Delivering it would have meant his brother was really gone."
+    },
+    {
+      "question": "what-does-it-open",
+      "text": "Bram's steel cabinet."
+    }
+  ],
+  "guessResults": [
+    {
+      "guess": "bram-wrote-it",
+      "result": "wrong",
+      "text": "Piet wrote it."
+    }
+  ],
+  "source": "55414eddf6eff0c4"
+}
