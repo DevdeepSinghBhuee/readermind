@@ -1,4 +1,4 @@
-// The living graph. People are soft cells that breathe, things and places are drawn in light,
+// The living graph. People are glowing circles that breathe, things and places are drawn in light,
 // and bonds are threads with feeling moving along them. d3-force moves everything, anime.js times it.
 
 const TAU = Math.PI * 2;
@@ -66,7 +66,7 @@ function createLivingGraph(canvas, { onPick, onHover }) {
       if (!a) {
         const rnd = seeded(n.id), friend = mind.bonds.map((b) => (b.from === n.id ? b.to : b.to === n.id ? b.from : null)).map((id) => actors.get(id)).find(Boolean);
         const turn = rnd() * TAU, far = friend ? 60 : 120 + rnd() * 160;
-        a = { id: n.id, x: (friend?.x ?? 0) + Math.cos(turn) * far, y: (friend?.y ?? 0) + Math.sin(turn) * far, born: 0, bright: 0, flare: 0, gone: 0, seed: rnd() * 100, waves: [2 + Math.floor(rnd() * 2), 3 + Math.floor(rnd() * 3), 5 + Math.floor(rnd() * 4)], turn: rnd() < 0.5 ? -1 : 1, r: 14, pull: 0.05 };
+        a = { id: n.id, x: (friend?.x ?? 0) + Math.cos(turn) * far, y: (friend?.y ?? 0) + Math.sin(turn) * far, born: 0, bright: 0, flare: 0, gone: 0, seed: rnd() * 100, turn: rnd() < 0.5 ? -1 : 1, r: 14, pull: 0.05 };
         actors.set(n.id, a); fresh.push(a);
       }
       const secrets = mind.facts.filter((f) => f.secret && n.id in f.knownBy && inTheDark(mind, f).length).length;
@@ -114,16 +114,7 @@ function createLivingGraph(canvas, { onPick, onHover }) {
   const sway = (a, t) => (calm.matches ? [a.x, a.y] : [a.x + Math.sin(t * 0.5 + a.seed) * 3.2, a.y + Math.cos(t * 0.42 + a.seed * 1.7) * 3.8]);
   const strength = (id) => { const set = near ?? lit; return !set ? 1 : set.has(id) ? 1 : near ? 0.13 : 0.4; };
 
-  function cell(r, a, t, wobble) {
-    ctx.beginPath();
-    const [k1, k2, k3] = a.waves, steps = 56;
-    for (let i = 0; i <= steps; i++) {
-      const q = (i / steps) * TAU, s = t * 0.55 * a.turn;
-      const d = r * (1 + wobble * (0.5 * Math.sin(k1 * q + s + a.seed) + 0.32 * Math.sin(k2 * q - s * 1.4 + a.seed * 2) + 0.18 * Math.sin(k3 * q + s * 2.1)));
-      ctx[i ? 'lineTo' : 'moveTo'](Math.cos(q) * d, Math.sin(q) * d);
-    }
-    ctx.closePath();
-  }
+  const circle = (r) => { ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); };
 
   function drawThread(l, t) {
     const [x1, y1] = sway(l.source, t), [x2, y2] = sway(l.target, t);
@@ -170,16 +161,16 @@ function createLivingGraph(canvas, { onPick, onHover }) {
 
     if (kind === 'person') {
       const body = r * (1 + breath * 0.035), life = 1 - a.gone;
-      cell(body, a, t * (life > 0.5 ? 1 : 0.4), 0.12); ctx.fillStyle = color.surface; ctx.fill(); // Threads stop at the skin.
+      circle(body); ctx.fillStyle = color.surface; ctx.fill(); // Threads stop at the skin.
       if (life > 0.02) {
-        cell(body * 1.22, a, t * 0.7 + 9, 0.17); ctx.fillStyle = alpha(tint, 0.1 * b * life + 0.03); ctx.fill();
-        cell(body, a, t, 0.12);
+        circle(body * (1.2 + breath * 0.06)); ctx.fillStyle = alpha(tint, 0.1 * b * life + 0.03); ctx.fill();
+        circle(body);
         const f = ctx.createRadialGradient(-r * 0.25, -r * 0.3, r * 0.1, 0, 0, r * 1.15);
         f.addColorStop(0, alpha(tint, (light ? 0.75 : 0.95) * b * life)); f.addColorStop(0.55, alpha(tint, (light ? 0.5 : 0.5) * b * life)); f.addColorStop(1, alpha(tint, (light ? 0.26 : 0.16) * b * life + 0.04));
         ctx.fillStyle = f; ctx.fill(); ctx.strokeStyle = alpha(tint, 0.4 + 0.6 * b * life); ctx.lineWidth = 1.5; ctx.stroke();
       }
       if (a.gone > 0.02) { // The dead leave an outline, and embers still rising from it.
-        cell(body, a, t * 0.4, 0.12); ctx.setLineDash([2, 6]); ctx.lineDashOffset = -t * 3; ctx.strokeStyle = alpha(tint, 0.75 * a.gone); ctx.lineWidth = 1.6; ctx.stroke(); ctx.setLineDash([]);
+        circle(body); ctx.setLineDash([2, 6]); ctx.lineDashOffset = -t * 3; ctx.strokeStyle = alpha(tint, 0.75 * a.gone); ctx.lineWidth = 1.6; ctx.stroke(); ctx.setLineDash([]);
         for (let i = 0; i < 9; i++) { const q = calm.matches ? i / 9 : (t * 0.09 + i / 9 + a.seed) % 1, ex = Math.sin(i * 2.4 + a.seed + q * 3) * r * 0.75; ctx.fillStyle = alpha(tint, (1 - q) * 0.85 * a.gone); ctx.beginPath(); ctx.arc(ex, r * 0.6 - q * r * 2.6, 1.7 * (1 - q * 0.6), 0, TAU); ctx.fill(); }
       }
       if (a.icon) drawIcon(a.icon, r * 0.95, a.dead ? alpha(tint, 0.9) : light ? color.ink : '#ffffff', 2.4);
