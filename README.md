@@ -38,6 +38,29 @@ readermind view
 
 It reads one chapter at a time and carries only a short memory forward, so a series can keep growing without the memory it sends growing with it.
 
+## Full context for an AI, in fewer tokens
+
+An AI doesn't have to reread the whole story every time. It gets a short memory, and that memory says exactly where things are:
+
+```
+$ readermind where the key
+The key: 2 passages
+  @2:5  about page 1  chapter-2.md:11
+      …the envelope with her thumb and felt teeth. A key.
+  @5:5  about page 3  chapter-5.md:11
+      He tore the corner himself and tipped out the key. …
+
+$ readermind passage 5:5
+```
+
+`@5:5` means chapter 5, paragraph 5. The AI reads the short memory first (`readermind brief`), then opens only the passages it needs.
+
+- **The memory has a limit.** It's 9,000 characters by default, roughly 2,250 tokens, however long the series gets. `readermind size` compares that with your whole story.
+- **Places can't be made up.** The AI copies a few words from the page, and ReaderMind finds them in your text itself. If the words aren't there, the place is thrown away.
+- **Page numbers are estimates,** at 275 words a page. Chapter, paragraph and line numbers are exact.
+- **It costs tokens once.** Somebody has to read each chapter the first time. After that, only new or changed chapters are read.
+- **It's still a summary.** For exact wording, open the passage.
+
 ## Who does the reading? You choose
 
 | | Where your story goes |
@@ -54,6 +77,9 @@ Everything else, including the graph, the reader's score and the checks, runs on
 |---|---|
 | `readermind mind` | What the reader is thinking right now |
 | `readermind who Bram --at 3` | Everything the reader knows about someone by chapter 3 |
+| `readermind where the key` | Every page and passage that mentions someone or something |
+| `readermind passage 5:5` | Opens just that passage |
+| `readermind size` | Compares the memory with the whole story |
 | `readermind threads` | Every question: open, answered or nearly forgotten |
 | `readermind path Ines to Piet` | How two characters are connected |
 | `readermind check` | Dead people walking, people who know too much, forgotten threads |

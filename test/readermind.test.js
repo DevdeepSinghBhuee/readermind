@@ -8,6 +8,7 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { bible, brief, buildMind, check, cleanNote, findNode, inTheDark, memory, path as route, readerSays, readerScore } from '../src/mind.js';
 import { cleanCritic, criticPrompt, findJson, ollama, pieces, readChapter, readingPrompt } from '../src/reading.js';
+import { finder, mentions, paragraphs } from '../src/passages.js';
 import { loadChapters, loadNotes, splitChapters } from '../src/story.js';
 import { buildPage } from '../src/view.js';
 
@@ -182,4 +183,63 @@ test('the choice of AI is saved, and bad choices are refused', () => {
   assert.deepEqual(JSON.parse(fs.readFileSync(path.join(m, 'settings.json'), 'utf8')), { with: 'claude', model: 'haiku' });
   assert.match(cli('use', 'ollama', '--mind', m), /nothing leaves/);
   assert.equal(spawnSync(process.execPath, [path.join(root, 'bin/readermind.js'), 'use', 'magic', '--mind', m]).status, 1);
+});
+
+test('a quote is found in the text, and an invented one is thrown away', () => {
+  const chapter = loadChapters(path.join(sample, 'story'))[2], find = finder(chapter), before = buildMind(notes, 2, { author: true });
+  assert.equal(find('“I  KNOW. I should have given it to her').para, 4);
+  assert.equal(find('Bram confessed to everything'), undefined);
+  assert.equal(find('the'), undefined);
+  const { note, warnings } = cleanNote({ facts: [{ id: 'a', text: 'real', quote: 'rusted shut' }, { id: 'b', text: 'fake', quote: 'Bram burned the letter', page: 99 }] }, before, 3, '', find);
+  assert.equal(note.facts[0].at.para, 3);
+  assert.equal(note.facts[1].at, undefined);
+  assert.equal(note.facts[1].page, undefined);
+  assert.equal(warnings.length, 1);
+});
+
+test('every place in the sample story is really there', () => {
+  const chapters = loadChapters(path.join(sample, 'story'));
+  let count = 0;
+  JSON.stringify(notes, (key, value) => {
+    if (key === 'at') { count++; assert.deepEqual(finder(chapters[value.chapter - 1])(value.quote), value); }
+    return value;
+  });
+  assert.ok(count > 20);
+});
+
+test('lines, paragraphs and pages are counted properly', () => {
+  const dir = temp(), long = 'word '.repeat(300).trim();
+  const file = `# My book\r\n\r\n## Chapter 1\r\n\r\nFirst.\r\n\r\n${long}\r\n\r\n## Chapter 2\r\n\r\nHe met Mr. O'Neil (again).\r\nSame paragraph.\r\n\r\nLast.`;
+  fs.writeFileSync(path.join(dir, 'book.md'), file);
+  const [one, two] = loadChapters(dir), lines = file.split('\r\n');
+  assert.deepEqual(paragraphs(one).map((p) => [p.para, p.page]), [[1, 1], [2, 1]]);
+  assert.deepEqual(paragraphs(two).map((p) => [p.para, p.page]), [[1, 2], [2, 2]]);
+  for (const p of [...paragraphs(one), ...paragraphs(two)]) assert.ok(lines[p.line - 1].startsWith(p.text.split('\n')[0]));
+  assert.equal(mentions([one, two], ["O'Neil (again)"]).length, 1);
+  assert.equal(mentions([one, two], ['wor']).length, 0, 'whole words only');
+  for (const book of ['book-1', 'book-2']) { fs.mkdirSync(path.join(dir, 's', book), { recursive: true }); fs.writeFileSync(path.join(dir, 's', book, '1.md'), long); }
+  assert.deepEqual(loadChapters(path.join(dir, 's')).map((c) => paragraphs(c)[0].page), [1, 1], 'pages start again in each book');
+});
+
+test('where, passage and size work, and never read past --at', () => {
+  const at = ['--mind', path.join(sample, 'mind'), '--story', path.join(sample, 'story')];
+  assert.match(cli('where', 'the', 'key', ...at), /@5:5 .*chapter-5\.md:11/);
+  assert.doesNotMatch(cli('where', 'the', 'key', '--at', '3', ...at), /@5:5/);
+  assert.match(cli('passage', '4:2', ...at), /The red one said ODILE/);
+  assert.match(cli('size', ...at), /tokens/);
+  const run = (...a) => spawnSync(process.execPath, [path.join(root, 'bin/readermind.js'), ...a, ...at], { encoding: 'utf8' });
+  assert.equal(run('passage', '4:2', '--at', '3').status, 1);
+  assert.equal(run('passage', '4:99').status, 1);
+  assert.equal(run('passage', 'four').status, 1);
+});
+
+test('add checks quotes against the story, and remembers where it is', () => {
+  const m = temp(), answer = path.join(m, 'answer.json');
+  fs.writeFileSync(answer, JSON.stringify({ meet: [{ name: 'Ines Calder', kind: 'person' }], questions: [{ id: 'q', text: 'Who?', quote: 'the girl with the red kite' }] }));
+  cli('add', '1', answer, '--mind', m, '--story', path.join(sample, 'story'));
+  assert.equal(loadNotes(m)[0].questions[0].at.para, 2);
+  assert.match(cli('where', 'inspector', '--mind', m), /@1:6/);
+  cli('use', 'ollama', '--mind', m);
+  assert.match(cli('brief', '--mind', m), /@1:2/);
+  assert.match(cli('passage', '1:2', '--mind', m), /red kite/);
 });

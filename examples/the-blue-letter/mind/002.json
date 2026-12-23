@@ -39,7 +39,13 @@
       "from": "ines",
       "to": "odile",
       "label": "friends at first sight",
-      "feeling": 1
+      "feeling": 1,
+      "at": {
+        "chapter": 2,
+        "para": 1,
+        "page": 1,
+        "quote": "She liked Ines at once"
+      }
     },
     {
       "from": "key",
@@ -60,14 +66,26 @@
       "text": "What does the key open?",
       "about": [
         "key"
-      ]
+      ],
+      "at": {
+        "chapter": 2,
+        "para": 5,
+        "page": 1,
+        "quote": "felt teeth. A key."
+      }
     },
     {
       "id": "storm",
       "text": "What happened in the storm?",
       "about": [
         "station"
-      ]
+      ],
+      "at": {
+        "chapter": 2,
+        "para": 4,
+        "page": 1,
+        "quote": "Then there was the storm"
+      }
     }
   ],
   "touch": [

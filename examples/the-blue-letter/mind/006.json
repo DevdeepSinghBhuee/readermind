@@ -30,7 +30,13 @@
   "changes": [
     {
       "id": "letter",
-      "status": "delivered"
+      "status": "delivered",
+      "at": {
+        "chapter": 6,
+        "para": 3,
+        "page": 3,
+        "quote": "Odile read it standing up"
+      }
     }
   ],
   "learn": [
@@ -38,19 +44,37 @@
       "fact": "letter-is-for-odile",
       "who": [
         "odile"
-      ]
+      ],
+      "at": {
+        "chapter": 6,
+        "para": 3,
+        "page": 3,
+        "quote": "Odile read it standing up"
+      }
     },
     {
       "fact": "piet-wrote-it",
       "who": [
         "odile"
-      ]
+      ],
+      "at": {
+        "chapter": 6,
+        "para": 3,
+        "page": 3,
+        "quote": "The frame is in my brother's cabinet"
+      }
     }
   ],
   "answers": [
     {
       "question": "will-she-tell",
-      "text": "She didn't have to. Bram did."
+      "text": "She didn't have to. Bram did.",
+      "at": {
+        "chapter": 6,
+        "para": 1,
+        "page": 3,
+        "quote": "Bram carried it to the bakery himself"
+      }
     }
   ],
   "source": "f8ab7b0900018aad"

@@ -49,7 +49,7 @@ export function buildMind(notes, at = Infinity, { author = false } = {}) {
     for (const b of note.bonds ?? []) {
       const key = [b.from, b.to].sort().join('|');
       const bond = bonds.get(key) ?? { from: b.from, to: b.to, history: [] };
-      bond.history.push({ chapter: ch, label: b.label, feeling: b.feeling ?? 0 });
+      bond.history.push({ chapter: ch, label: b.label, feeling: b.feeling ?? 0, ...(b.at ? { at: b.at } : {}) });
       Object.assign(bond, { from: b.from, to: b.to, label: b.label, feeling: b.feeling ?? 0 });
       bonds.set(key, bond);
     }
@@ -57,6 +57,7 @@ export function buildMind(notes, at = Infinity, { author = false } = {}) {
       const n = nodes.get(c.id);
       if (!n) continue;
       n.status = c.status;
+      n.statusAt = c.at;
       if (typeof c.dead === 'boolean') { n.dead = c.dead; n.diedIn = c.dead ? ch : undefined; }
     }
 
@@ -64,7 +65,7 @@ export function buildMind(notes, at = Infinity, { author = false } = {}) {
       const old = facts.get(f.id);
       if (old) { old.seen.push(ch); continue; }
       facts.set(f.id, {
-        id: f.id, text: f.text, about: f.about ?? [], secret: !!f.secret, hidden: !!f.hidden, first: ch, seen: [ch],
+        id: f.id, text: f.text, about: f.about ?? [], secret: !!f.secret, hidden: !!f.hidden, first: ch, seen: [ch], at: f.at, learnedAt: {},
         knownBy: Object.fromEntries((f.knownBy ?? []).map((id) => [id, ch])),
       });
     }
@@ -74,19 +75,19 @@ export function buildMind(notes, at = Infinity, { author = false } = {}) {
       f.seen.push(ch);
       for (const who of l.who ?? []) {
         if (who === 'reader') { if (f.hidden) f.revealed = ch; f.hidden = false; }
-        else f.knownBy[who] ??= ch;
+        else if (!(who in f.knownBy)) { f.knownBy[who] = ch; if (l.at) f.learnedAt[who] = l.at; }
       }
     }
     for (const u of note.uses ?? []) facts.get(u.fact)?.seen.push(ch);
 
     for (const q of note.questions ?? []) {
       if (questions.has(q.id)) questions.get(q.id).seen.push(ch);
-      else questions.set(q.id, { id: q.id, text: q.text, about: q.about ?? [], first: ch, seen: [ch] });
+      else questions.set(q.id, { id: q.id, text: q.text, about: q.about ?? [], first: ch, seen: [ch], at: q.at });
     }
     for (const id of note.touch ?? []) questions.get(id)?.seen.push(ch);
     for (const a of note.answers ?? []) {
       const q = questions.get(a.question);
-      if (q) { q.answer = a.text; q.answered = ch; q.seen.push(ch); }
+      if (q) { q.answer = a.text; q.answerAt = a.at; q.answered = ch; q.seen.push(ch); }
     }
 
     for (const g of note.guesses ?? []) {
@@ -260,27 +261,30 @@ export function check(notes) {
 
 // A short memory of the whole story, for an AI or a person about to read or write the next chapter.
 // It stays under `limit` characters however long the series gets. Anything in `include` always goes first.
+// Marks like @3:12 mean chapter 3, paragraph 12, so an AI can open just that passage.
 export function brief(mind, { limit = 9000, include = [], ids = false } = {}) {
   const must = new Set(include);
   const tag = (x) => (ids ? `[${x.id}] ` : '');
   const name = (id) => mind.nodes.find((n) => n.id === id)?.name ?? id;
+  const ref = (at) => (at ? ` @${at.chapter}:${at.para}` : '');
   const near = (x) => (x.about ?? []).some((id) => must.has(id));
   const rank = (list, score) => [...list].sort((a, b) => score(b) - score(a));
 
   const parts = [
     ['PEOPLE, PLACES AND THINGS', 0.34, rank(mind.nodes, (n) => (must.has(n.id) ? 1e6 : 0) + n.weight * (0.2 + n.memory)).map((n) =>
-      `- ${tag(n)}${n.name} (${n.kind}${n.dead ? ', dead' : ''}): ${n.about}${n.status ? ` Now: ${n.status}.` : ''} Last seen in chapter ${n.seen.at(-1)}.`)],
+      `- ${tag(n)}${n.name} (${n.kind}${n.dead ? ', dead' : ''}): ${n.about}${n.status ? ` Now: ${n.status}.${ref(n.statusAt)}` : ''} Last seen in chapter ${n.seen.at(-1)}.`)],
     ['HOW THEY FEEL ABOUT EACH OTHER', 0.14, rank(mind.bonds, (b) => (must.has(b.from) || must.has(b.to) ? 1000 : 0) + b.history.at(-1).chapter).map((b) =>
-      `- ${name(b.from)} and ${name(b.to)}: ${b.label} (${b.feeling > 0 ? '+' : ''}${b.feeling})`)],
+      `- ${name(b.from)} and ${name(b.to)}: ${b.label} (${b.feeling > 0 ? '+' : ''}${b.feeling})${ref(b.history.at(-1).at)}`)],
     ['QUESTIONS STILL OPEN', 0.18, rank(mind.questions.filter((q) => !q.answered), (q) => (near(q) ? 1000 : 0) + q.memory).map((q) =>
-      `- ${tag(q)}${q.text} (${memoryWord(q.memory)}, last touched in chapter ${Math.max(...q.seen)})`)],
+      `- ${tag(q)}${q.text} (${memoryWord(q.memory)}, last touched in chapter ${Math.max(...q.seen)})${ref(q.at)}`)],
     ['WHO KNOWS WHAT', 0.2, rank(mind.facts, (f) => (near(f) ? 1000 : 0) + (f.secret ? 10 : 0) + f.memory).map((f) =>
-      `- ${tag(f)}${f.text} Known by: ${Object.keys(f.knownBy).map(name).join(', ') || 'nobody in the story'}.${f.hidden ? ' HIDDEN FROM THE READER.' : ''}`)],
+      `- ${tag(f)}${f.text} Known by: ${Object.keys(f.knownBy).map(name).join(', ') || 'nobody in the story'}.${f.hidden ? ' HIDDEN FROM THE READER.' : ''}${ref(f.at)}`)],
     ["THE READER'S GUESSES", 0.06, mind.guesses.filter((g) => !g.result).map((g) => `- ${tag(g)}${g.text} (${g.sure}% sure)`)],
     ['THE STORY SO FAR, NEWEST FIRST', 0.08, [...mind.chapters].reverse().map((c) => `- ${c.chapter}. ${c.title}: ${c.summary}`)],
   ];
 
-  let out = '', spare = 0;
+  const placed = mind.facts.some((f) => f.at) || mind.questions.some((q) => q.at);
+  let out = placed ? 'Marks like @3:12 mean chapter 3, paragraph 12. To read one: readermind passage 3:12\n\n' : '', spare = -out.length;
   for (const [title, share, lines] of parts) {
     let room = limit * share + spare, body = '', left = 0;
     room -= title.length + 40;
@@ -296,11 +300,19 @@ export function brief(mind, { limit = 9000, include = [], ids = false } = {}) {
 }
 
 // Turns whatever a model or a person wrote into a safe note. Unknown references are dropped and reported.
-export function cleanNote(raw, before, chapter, title = '') {
+// `find` looks a quote up in the chapter. Quotes that aren't really there are dropped, so every place is true.
+export function cleanNote(raw, before, chapter, title = '', find = null) {
   const warnings = [];
   const list = (x) => (Array.isArray(x) ? x : []);
   const text = (x, max = 400) => (typeof x === 'string' || typeof x === 'number' ? String(x).trim().slice(0, max) : '');
   const number = (x, lo, hi, other) => (Number.isFinite(Number(x)) && x !== null && x !== '' ? Math.min(hi, Math.max(lo, Math.round(Number(x)))) : other);
+  const place = (x) => {
+    const quote = text(x?.quote, 200);
+    if (!quote) return {};
+    const at = find?.(quote);
+    if (!at) warnings.push(find ? `These words aren't in the chapter, so I left the place out: "${quote.slice(0, 60)}"` : 'I need the story to check quotes. Add --story <folder>.');
+    return at ? { at } : {};
+  };
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new Error('A chapter note must be a JSON object.');
 
   const meet = [], known = [...before.nodes];
@@ -326,7 +338,7 @@ export function cleanNote(raw, before, chapter, title = '') {
     if (id) warnings.push(`${where} points at "${id}", which doesn't exist. Skipped.`);
     return undefined;
   };
-  const make = (items, extra) => list(items).map((x) => (text(x?.text) ? { id: toId(x.id) || toId(x.text).slice(0, 60), text: text(x.text), about: people(x.about, 'about'), ...extra(x) } : null)).filter((x) => x?.id);
+  const make = (items, extra) => list(items).map((x) => (text(x?.text) ? { id: toId(x.id) || toId(x.text).slice(0, 60), text: text(x.text), about: people(x.about, 'about'), ...extra(x), ...place(x) } : null)).filter((x) => x?.id);
 
   const facts = make(raw.facts, (f) => ({ secret: !!f.secret, ...(f.hidden ? { hidden: true } : {}), knownBy: people(f.knownBy, 'knownBy') }));
   const questions = make(raw.questions, () => ({}));
@@ -345,18 +357,18 @@ export function cleanNote(raw, before, chapter, title = '') {
     flashback: people(raw.flashback, 'flashback'),
     bonds: tidy(raw.bonds, (b) => {
       const from = who(b.from, 'bonds'), to = who(b.to, 'bonds');
-      return from && to && from !== to ? { from, to, label: text(b.label, 120) || 'connected', feeling: number(b.feeling, -2, 2, 0) } : null;
+      return from && to && from !== to ? { from, to, label: text(b.label, 120) || 'connected', feeling: number(b.feeling, -2, 2, 0), ...place(b) } : null;
     }),
     changes: tidy(raw.changes, (c) => {
       const id = who(c.id, 'changes');
-      return id ? { id, status: text(c.status, 160), ...(typeof c.dead === 'boolean' ? { dead: c.dead } : {}) } : null;
+      return id ? { id, status: text(c.status, 160), ...(typeof c.dead === 'boolean' ? { dead: c.dead } : {}), ...place(c) } : null;
     }),
     facts,
     learn: tidy(raw.learn, (l) => {
       const fact = pick(before.facts, facts, l.fact, 'learn');
       const reader = list(l.who).some((w) => toId(w) === 'reader');
       const others = people(list(l.who).filter((w) => toId(w) !== 'reader'), 'learn');
-      return fact && (reader || others.length) ? { fact, who: [...(reader ? ['reader'] : []), ...others] } : null;
+      return fact && (reader || others.length) ? { fact, who: [...(reader ? ['reader'] : []), ...others], ...place(l) } : null;
     }),
     uses: tidy(raw.uses, (u) => {
       const id = who(u.who, 'uses'), fact = pick(before.facts, facts, u.fact, 'uses');
@@ -366,7 +378,7 @@ export function cleanNote(raw, before, chapter, title = '') {
     touch: list(raw.touch).map((id) => pick(before.questions, questions, id, 'touch')).filter(Boolean),
     answers: tidy(raw.answers, (a) => {
       const question = pick(before.questions, questions, a.question, 'answers');
-      return question ? { question, text: text(a.text) } : null;
+      return question ? { question, text: text(a.text), ...place(a) } : null;
     }),
     guesses,
     guessResults: tidy(raw.guessResults, (r) => {

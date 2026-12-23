@@ -5,6 +5,7 @@ import { parseArgs } from 'node:util';
 import { bible, brief, buildMind, check, cleanNote, findNode, inTheDark, memoryWord, path as route, readerSays, readerScore } from '../src/mind.js';
 import { loadChapters, loadNotes, saveNote } from '../src/story.js';
 import { claude, cleanCritic, criticPrompt, findJson, ollama, readChapter, readingPrompt } from '../src/reading.js';
+import { finder, mentions, paragraphs, tokens } from '../src/passages.js';
 import { buildPage } from '../src/view.js';
 
 const HELP = `ReaderMind remembers a long story the way a reader does.
@@ -20,6 +21,9 @@ const HELP = `ReaderMind remembers a long story the way a reader does.
       --title <text>  --out <file>
   readermind mind                What the reader is thinking
   readermind who <name>          Everything the reader knows about someone
+  readermind where <name or words>   Every page and passage that mentions it
+  readermind passage <3:12>      Open one passage: chapter 3, paragraph 12 (or 3:10-14)
+  readermind size                How much smaller the memory is than the whole story
   readermind threads             Every question: open, answered, nearly forgotten
   readermind path <a> to <b>     How two people are connected
   readermind check               Slips, forgotten threads and open questions
@@ -37,6 +41,7 @@ const HELP = `ReaderMind remembers a long story the way a reader does.
   readermind add <n> <file>      Save the JSON answer as chapter n
 
   Everywhere:
+      --story <folder>           Where the chapters are (remembered after the first read)
       --mind <folder>            Where the memory is kept (default: ./mind)
       --at <n>                   Stop at chapter n, as if you've read no further
       --author                   Include what the reader hasn't been told`;
@@ -48,7 +53,7 @@ async function main() {
     allowPositionals: true,
     options: {
       with: { type: 'string' }, model: { type: 'string' }, only: { type: 'string' }, again: { type: 'boolean' },
-      mind: { type: 'string', default: 'mind' }, at: { type: 'string' }, author: { type: 'boolean' }, critic: { type: 'boolean' }, limit: { type: 'string' },
+      mind: { type: 'string', default: 'mind' }, story: { type: 'string' }, at: { type: 'string' }, author: { type: 'boolean' }, critic: { type: 'boolean' }, limit: { type: 'string' },
       title: { type: 'string' }, out: { type: 'string' }, help: { type: 'boolean', short: 'h' },
     },
   });
@@ -68,6 +73,11 @@ async function main() {
     throw new Error('You can choose ollama or claude.');
   };
   const notes = loadNotes(o.mind);
+  const story = (needed = true) => {
+    const saved = loadSettings(o.mind).story, folder = o.story ?? (saved && path.resolve(o.mind, saved));
+    if (!folder && needed) throw new Error('Where are the chapters? Add --story <folder>.');
+    return folder ? loadChapters(folder) : null;
+  };
   const mind = () => {
     if (!notes.length) throw new Error(`There's no memory in ${o.mind} yet. Start with: readermind read <story>`);
     return buildMind(notes, at, { author: o.author });
@@ -75,8 +85,8 @@ async function main() {
 
   if (command === 'use') {
     if (!['ollama', 'claude'].includes(rest[0])) throw new Error('You can choose ollama (stays on your computer) or claude (sent to Anthropic).');
-    fs.mkdirSync(o.mind, { recursive: true });
-    fs.writeFileSync(path.join(o.mind, 'settings.json'), JSON.stringify({ with: rest[0], ...(o.model ? { model: o.model } : {}) }, null, 2) + '\n');
+    const { story: kept } = loadSettings(o.mind);
+    saveSettings(o.mind, { with: rest[0], ...(o.model ? { model: o.model } : {}), ...(kept ? { story: kept } : {}) });
     return say(rest[0] === 'ollama' ? 'Saved. Stories are read by a model on this computer, and nothing leaves it.' : 'Saved. Stories are read through your Claude Code app, so the text is sent to Anthropic.');
   }
 
@@ -90,6 +100,7 @@ async function main() {
     const reader = await model();
     say(`Reading ${todo.length} of ${chapters.length} chapters with ${reader.name}.`);
     say(reader.private ? 'Everything stays on this computer.' : 'The chapters are being sent to Anthropic through your Claude Code app.');
+    rememberStory(o.mind, rest[0]);
     let current = notes;
     for (const c of todo) {
       const { note, warnings } = await readChapter(c, current, reader.ask);
@@ -112,7 +123,10 @@ async function main() {
   if (command === 'add') {
     if (!rest[1]) throw new Error('For example: readermind add 3 answer.json');
     const n = whole(rest[0], 'The chapter');
-    const { note, warnings } = cleanNote(findJson(fs.readFileSync(rest[1], 'utf8')), buildMind(notes, n - 1, { author: true }), n);
+    if (o.story) rememberStory(o.mind, o.story);
+    const chapter = story(false)?.find((c) => c.chapter === n);
+    const { note, warnings } = cleanNote(findJson(fs.readFileSync(rest[1], 'utf8')), buildMind(notes, n - 1, { author: true }), n, chapter?.title, chapter && finder(chapter));
+    if (chapter) note.source = chapter.hash;
     for (const w of warnings) say(`note: ${w}`);
     return say(`Saved ${saveNote(o.mind, note)}`);
   }
@@ -178,6 +192,39 @@ async function main() {
     return say(`  Best: ${critic.best}\n  Fix first: ${critic.fix}\n\nBoth are opinions to argue with, not a promise of what real readers will say.`);
   }
 
+  if (command === 'where') {
+    const words = rest.join(' ');
+    if (!words) throw new Error('Who or what? For example: readermind where the key');
+    const m = notes.length ? mind() : { nodes: [] }, n = findNode(m, words);
+    const names = n ? [n.name, ...n.aliases, ...(n.kind === 'person' ? [n.name.split(' ')[0]].filter((x) => x.length > 2 && !/^(the|uncle|aunt|mr|mrs|ms|dr|miss|sir|lady|lord|old|captain)$/i.test(x)) : [n.name.replace(/^(the|a|an)\s+/i, '')])] : [words];
+    const found = mentions(story().filter((c) => c.chapter <= at), names);
+    if (!found.length) return say(`I can't find "${words}" in the story${o.at ? ` up to chapter ${at}` : ''}.`);
+    say(`${n ? n.name : words}: ${found.length} passage${found.length === 1 ? '' : 's'}`);
+    for (const p of found.slice(0, 40)) say(`  @${p.chapter}:${p.para}  about page ${p.page}  ${p.file}:${p.line}\n      ${p.snippet}`);
+    if (found.length > 40) say(`  and ${found.length - 40} more`);
+    return;
+  }
+
+  if (command === 'passage') {
+    const asked = (rest[0] ?? '').match(/^@?(\d+):(\d+)(?:-(\d+))?$/);
+    if (!asked) throw new Error('For example: readermind passage 3:12, or 3:10-14');
+    const [c, from, to] = [Number(asked[1]), Number(asked[2]), Number(asked[3] ?? asked[2])];
+    if (c > at) throw new Error(`That's past chapter ${at}.`);
+    const chapter = story().find((x) => x.chapter === c);
+    if (!chapter) throw new Error(`There's no chapter ${c}.`);
+    const all = paragraphs(chapter), list = all.filter((p) => p.para >= from && p.para <= to);
+    if (!list.length) throw new Error(`Chapter ${c} has ${all.length} paragraph${all.length === 1 ? '' : 's'}.`);
+    return say(`${chapter.book ? `${chapter.book}, ` : ''}${c}. ${chapter.title}, about page ${list[0].page} (${chapter.file}:${list[0].line})\n\n${list.map((p) => p.text).join('\n\n')}`);
+  }
+
+  if (command === 'size') {
+    const whole = story().filter((c) => c.chapter <= at).map((c) => c.text).join('\n\n'), small = brief(mind(), { limit: o.limit ? Number(o.limit) : 9000 });
+    const [a, b] = [tokens(whole), tokens(small)];
+    say(`The whole story: about ${a.toLocaleString('en')} tokens\nThe memory:      about ${b.toLocaleString('en')} tokens`);
+    say(b < a ? `The memory is about ${Math.round(100 * (1 - b / a))}% smaller. An AI can open single passages when it needs exact words.` : 'This story is still short enough that reading it whole costs less.');
+    return;
+  }
+
   if (command === 'threads') {
     const m = mind();
     const groups = [['Open', (q) => !q.answered && q.memory >= 0.3], ['Nearly forgotten', (q) => !q.answered && q.memory < 0.3], ['Answered', (q) => q.answered]];
@@ -241,6 +288,15 @@ async function main() {
 function loadSettings(dir) {
   const file = path.join(dir, 'settings.json');
   return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {};
+}
+
+function saveSettings(dir, settings) {
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, 'settings.json'), JSON.stringify(settings, null, 2) + '\n');
+}
+
+function rememberStory(dir, where) {
+  saveSettings(dir, { ...loadSettings(dir), story: path.relative(path.resolve(dir), path.resolve(where)).split(path.sep).join('/') });
 }
 
 function loadCritic(dir, at) {

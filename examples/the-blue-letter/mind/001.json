@@ -61,7 +61,13 @@
       "from": "bram",
       "to": "letter",
       "label": "wants it gone",
-      "feeling": -2
+      "feeling": -2,
+      "at": {
+        "chapter": 1,
+        "para": 5,
+        "page": 1,
+        "quote": "He put his cap on and went out into the snow without his coat"
+      }
     },
     {
       "from": "ines",
@@ -82,7 +88,13 @@
       "text": "Who is the girl with the red kite?",
       "about": [
         "letter"
-      ]
+      ],
+      "at": {
+        "chapter": 1,
+        "para": 2,
+        "page": 1,
+        "quote": "To the girl with the red kite"
+      }
     },
     {
       "id": "why-burn",
@@ -90,7 +102,13 @@
       "about": [
         "bram",
         "letter"
-      ]
+      ],
+      "at": {
+        "chapter": 1,
+        "para": 3,
+        "page": 1,
+        "quote": "\"Burn that,\" said Bram, without turning round"
+      }
     },
     {
       "id": "inspector",
@@ -98,7 +116,13 @@
       "about": [
         "inspector",
         "post-office"
-      ]
+      ],
+      "at": {
+        "chapter": 1,
+        "para": 6,
+        "page": 1,
+        "quote": "an inspector was coming from the city"
+      }
     }
   ],
   "guesses": [

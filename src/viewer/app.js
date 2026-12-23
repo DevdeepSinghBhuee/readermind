@@ -141,12 +141,14 @@ function names(ids) {
   ids.forEach((id, i) => { if (i) out.push(i === ids.length - 1 ? ' and ' : ', '); out.push(mind.nodes.some((n) => n.id === id) ? link(id) : nameOf(id)); });
   return out;
 }
+const where = (at) => (at ? `Chapter ${at.chapter}, about page ${at.page}, paragraph ${at.para}: “${at.quote}”` : null);
+const place = (at) => (at ? soft(where(at)) : null);
 const soft = (...x) => el('span', { className: 'soft' }, ...x);
 const part = (title, items) => (items.length ? [el('h3', { textContent: title }), el('ul', {}, ...items)] : []);
 
 function factItem(f) {
   const known = Object.keys(f.knownBy), dark = inTheDark(mind, f);
-  return el('li', {}, f.text,
+  return el('li', {}, f.text, place(f.at),
     f.hidden ? soft('The reader hasn\'t been told this.') : null,
     known.length ? soft('Known by ', ...names(known)) : soft('Nobody in the story knows'),
     dark.length ? soft(...names(dark), dark.length > 1 ? " don't know" : " doesn't know") : null);
@@ -166,16 +168,16 @@ function drawPanel() {
     panel.replaceChildren(
       el('button', { type: 'button', className: 'link', textContent: '← Back to the reader\'s mind', onclick: () => { state.picked = null; draw(); } }),
       el('h2', { textContent: n.name + (n.dead ? ` (died in chapter ${n.diedIn})` : ''), style: 'margin-top:14px' }), el('p', { textContent: n.about }),
-      n.status ? el('p', {}, `Now: ${n.status}`) : '',
+      n.status ? el('p', {}, `Now: ${n.status}`, place(n.statusAt)) : '',
       el('p', { className: 'soft', textContent: `In chapter${n.seen.length > 1 ? 's' : ''} ${n.seen.join(', ')}. The reader's memory of them is ${memoryWord(n.memory)}.` }),
-      ...part('Bonds', bonds.map((b) => el('li', {}, link(b.from === n.id ? b.to : b.from), `: ${b.label}`, b.history.length > 1 ? soft('Before: ' + b.history.slice(0, -1).map((h) => `${h.label} (ch ${h.chapter})`).join(', then ')) : null))),
-      ...part('Knows', mind.facts.filter((f) => n.id in f.knownBy).map((f) => el('li', {}, f.text, soft(`Since chapter ${f.knownBy[n.id]}`)))),
+      ...part('Bonds', bonds.map((b) => el('li', {}, link(b.from === n.id ? b.to : b.from), `: ${b.label}`, place(b.history.at(-1).at), b.history.length > 1 ? soft('Before: ' + b.history.slice(0, -1).map((h) => `${h.label} (ch ${h.chapter})`).join(', then ')) : null))),
+      ...part('Knows', mind.facts.filter((f) => n.id in f.knownBy).map((f) => el('li', {}, f.text, soft(where(f.learnedAt[n.id]) ?? `Since chapter ${f.knownBy[n.id]}`)))),
       ...part("Doesn't know", mind.facts.filter((f) => inTheDark(mind, f).includes(n.id)).map((f) => el('li', {}, f.text))),
       ...part('What the reader wonders about them', mind.questions.filter((q) => !q.answered && q.about.includes(n.id)).map((q) => el('li', {}, q.text))));
     return;
   }
   const open = mind.questions.filter((q) => !q.answered).sort((a, b) => b.memory - a.memory);
-  const wondering = (q) => el('li', {}, q.text, soft(`From chapter ${q.first}, ${memoryWord(q.memory)}`));
+  const wondering = (q) => el('li', {}, q.text, soft(`From chapter ${q.first}, ${memoryWord(q.memory)}`), place(q.at));
   panel.replaceChildren(
     el('h2', { textContent: "The reader's mind" }), el('div', { className: 'says' }, ...readerSays(mind).map((t) => el('p', { textContent: t }))),
     ...part('Still wondering', open.filter((q) => q.memory >= 0.3).map(wondering)),
@@ -184,7 +186,7 @@ function drawPanel() {
     ...part('Secrets, and who knows them', mind.facts.filter((f) => f.secret || f.hidden).map(factItem)),
     ...scoreCard("Reader's score so far", readerScore(mind)).filter(Boolean),
     ...(CRITIC_SCORE && CRITIC_SCORE.chapter <= mind.now ? scoreCard("Critic's score", CRITIC_SCORE) : []),
-    ...part('Answered', mind.questions.filter((q) => q.answered).map((q) => el('li', {}, q.text, soft(`Chapter ${q.answered}: ${q.answer}`)))));
+    ...part('Answered', mind.questions.filter((q) => q.answered).map((q) => el('li', {}, q.text, soft(`Chapter ${q.answered}: ${q.answer}`), place(q.answerAt)))));
 }
 
 function drawFooter() {

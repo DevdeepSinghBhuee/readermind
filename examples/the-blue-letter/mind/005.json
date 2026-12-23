@@ -56,7 +56,13 @@
       "knownBy": [
         "bram",
         "ines"
-      ]
+      ],
+      "at": {
+        "chapter": 5,
+        "para": 3,
+        "page": 3,
+        "quote": "He gave me that the morning he went up"
+      }
     }
   ],
   "learn": [
@@ -64,7 +70,13 @@
       "fact": "bram-kept-it",
       "who": [
         "ines"
-      ]
+      ],
+      "at": {
+        "chapter": 5,
+        "para": 3,
+        "page": 3,
+        "quote": "How do you hand somebody a letter ten years late"
+      }
     },
     {
       "fact": "letter-is-for-odile",
@@ -79,11 +91,23 @@
   "answers": [
     {
       "question": "why-burn",
-      "text": "Delivering it would have meant his brother was really gone."
+      "text": "Delivering it would have meant his brother was really gone.",
+      "at": {
+        "chapter": 5,
+        "para": 3,
+        "page": 3,
+        "quote": "I thought, if it's delivered, it's finished"
+      }
     },
     {
       "question": "what-does-it-open",
-      "text": "Bram's steel cabinet."
+      "text": "Bram's steel cabinet.",
+      "at": {
+        "chapter": 5,
+        "para": 5,
+        "page": 3,
+        "quote": "It turned as if it had been oiled every week"
+      }
     }
   ],
   "guessResults": [

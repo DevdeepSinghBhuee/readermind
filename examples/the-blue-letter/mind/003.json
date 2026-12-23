@@ -27,7 +27,13 @@
       "from": "ines",
       "to": "bram",
       "label": "she knows he's lying",
-      "feeling": -1
+      "feeling": -1,
+      "at": {
+        "chapter": 3,
+        "para": 2,
+        "page": 2,
+        "quote": "you told me to burn it before you'd even looked"
+      }
     },
     {
       "from": "bram",
@@ -47,7 +53,13 @@
       "secret": true,
       "knownBy": [
         "bram"
-      ]
+      ],
+      "at": {
+        "chapter": 3,
+        "para": 4,
+        "page": 2,
+        "quote": "I should have given it to her"
+      }
     }
   ],
   "questions": [
@@ -56,7 +68,13 @@
       "text": "Who should Bram have given the letter to?",
       "about": [
         "bram"
-      ]
+      ],
+      "at": {
+        "chapter": 3,
+        "para": 4,
+        "page": 2,
+        "quote": "I should have given it to her"
+      }
     }
   ],
   "touch": [

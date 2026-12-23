@@ -17,12 +17,16 @@ function listFiles(dir) {
 
 export function splitChapters(text) {
   const marks = [...text.matchAll(HEADING)];
-  if (marks.length < 2) return [{ title: '', text: text.trim() }];
-  const opening = text.slice(0, marks[0].index).trim();
-  const chapters = marks.map((m, i) => ({ title: m[1].trim(), text: text.slice(m.index + m[0].length, marks[i + 1]?.index).trim() }));
+  const part = (title, from, to = text.length) => {
+    const raw = text.slice(from, to), start = from + raw.length - raw.trimStart().length;
+    return { title, text: raw.trim(), line: text.slice(0, start).split('\n').length };
+  };
+  if (marks.length < 2) return [part('', 0)];
+  const opening = part('Opening', 0, marks[0].index);
+  const chapters = marks.map((m, i) => part(m[1].trim(), m.index + m[0].length, marks[i + 1]?.index));
   // A contents page lists the headings with nothing under them.
   const real = chapters.filter((c) => c.text.length > 0);
-  if (opening.length > 600) real.unshift({ title: 'Opening', text: opening });
+  if (opening.text.length > 600) real.unshift(opening);
   return real;
 }
 
@@ -33,12 +37,15 @@ export function loadChapters(where) {
   for (const file of isDir ? listFiles(where) : [where]) {
     const parts = path.relative(where, file).split(path.sep);
     const book = isDir && parts.length > 1 ? tidyName(parts[0]) : '';
-    for (const c of splitChapters(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, ''))) {
+    for (const c of splitChapters(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n'))) {
       if (!c.text) continue;
       const first = c.text.match(/^#{1,3}\s+(.+)$/m);
-      found.push({ book, title: c.title || (first && c.text.startsWith(first[0]) ? first[1].trim() : tidyName(path.parse(file).name)), text: c.text });
+      found.push({ book, title: c.title || (first && c.text.startsWith(first[0]) ? first[1].trim() : tidyName(path.parse(file).name)), text: c.text, line: c.line, file: parts[0] === '' ? path.basename(file) : parts.join('/') });
     }
   }
+  // Page numbers start again with each book.
+  const words = {};
+  for (const c of found) { c.wordsBefore = words[c.book] ?? 0; words[c.book] = c.wordsBefore + (c.text.match(/\S+/g)?.length ?? 0); }
   return found.map((c, i) => ({ chapter: i + 1, hash: createHash('sha256').update(c.text).digest('hex').slice(0, 16), ...c }));
 }
 
